@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>عيد ميلاد سعيد 🎉</title>
+<style>
+  :root{
+    --bg1:#000000; /* خلفية سوداء */
+    --bg2:#1a1a1a;
+    --accent:#FFD700; /* ذهبي */
+    --text:#ffffff;
+  }
+  html,body{height:100%;margin:0;font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;direction:rtl}
+  body{
+    background: linear-gradient(135deg,var(--bg1),var(--bg2));
+    display:flex;align-items:center;justify-content:center;
+    overflow:hidden;
+  }
+  .card{
+    width:min(920px,96vw);
+    max-width:920px;
+    background:rgba(0,0,0,0.85);
+    border-radius:20px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.5);
+    padding:24px;
+    display:grid;
+    grid-template-columns: 1fr;
+    gap:18px;
+    align-items:center;
+    color: var(--text);
+  }
+  .greeting{
+    font-size: clamp(20px,3.1vw,34px);
+    color:var(--accent);
+    margin:0 0 8px 0;
+    font-weight:700;
+    text-align:center;
+  }
+  .typing{
+    font-size: clamp(16px,2.2vw,20px);
+    color:var(--text);
+    min-height:64px;
+    white-space:pre-wrap;
+    text-align:center;
+  }
+  .nameBadge{
+    margin-top:12px;
+    padding:8px 12px;
+    border-radius:999px;
+    background:linear-gradient(90deg,var(--accent),#FFA500);
+    color:black;
+    font-weight:700;
+    text-align:center;
+    display:inline-block;
+  }
+  .buttons{
+    margin-top:12px;
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    justify-content:center;
+  }
+  .btn{
+    padding:10px 14px;
+    border-radius:10px;
+    border:0;
+    cursor:pointer;
+    background:var(--accent);
+    color:black;
+    font-weight:600;
+  }
+  .btn.secondary{
+    background:transparent;
+    color:var(--accent);
+    border:1px solid var(--accent);
+  }
+  .balloon{
+    position:fixed;left:50%;transform:translateX(-50%);
+    bottom:-120px;pointer-events:none;
+  }
+  .b{
+    position:absolute;
+    bottom:-140px;
+    width:56px;height:70px;border-radius:50% 50% 48% 48%;
+    transform-origin:50% 80%;
+    opacity:0.95;
+    animation:floatUp linear infinite;
+  }
+  @keyframes floatUp{
+    0%{transform:translateY(0) rotate(-6deg)}
+    50%{transform:translateY(-40vh) rotate(6deg)}
+    100%{transform:translateY(-110vh) rotate(-6deg)}
+  }
+  #confetti {position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:1000}
+</style>
+</head>
+<body>
+
+<canvas id="confetti"></canvas>
+
+<div class="card">
+  <h1 class="greeting">عيد ميلاد سعيد 🎉</h1>
+  <div class="typing" id="typed"></div>
+  <div class="nameBadge">Houda</div>
+  <div class="buttons">
+    <button class="btn" id="surpriseBtn">🎁 اضغط للمفاجأة</button>
+  </div>
+</div>
+
+<div class="balloon" id="balloons"></div>
+
+<script>
+const CONFIG = {
+  name: "Houda",
+  messageLines: [
+    "أتمنى لكِ يوماً مليئاً بالفرح والسعادة 🎂",
+    "كل سنة وأنتِ بخير يا Houda ✨"
+  ],
+  accentColor: "#FFD700"
+};
+document.documentElement.style.setProperty('--accent', CONFIG.accentColor);
+
+const typedEl = document.getElementById('typed');
+let lineIndex=0, charIndex=0;
+function typeNext(){
+  if(lineIndex >= CONFIG.messageLines.length) return;
+  const line = CONFIG.messageLines[lineIndex];
+  if(charIndex <= line.length){
+    typedEl.textContent = CONFIG.messageLines.slice(0,lineIndex).join("\n") + (line.slice(0,charIndex));
+    charIndex++;
+    setTimeout(typeNext, 50);
+  } else {
+    lineIndex++; charIndex=0;
+    setTimeout(typeNext, 300);
+  }
+}
+typeNext();
+
+(function(){
+  const canvas = document.getElementById('confetti');
+  const ctx = canvas.getContext('2d');
+  let W=canvas.width = innerWidth, H=canvas.height = innerHeight;
+  window.addEventListener('resize', ()=>{ W=canvas.width=innerWidth; H=canvas.height=innerHeight;});
+  const parts=[];
+  function spawn(n=80){
+    for(let i=0;i<n;i++){
+      parts.push({
+        x: Math.random()*W,
+        y: Math.random()*H - H*0.2,
+        r: 6+Math.random()*8,
+        dx: -2+Math.random()*4,
+        dy: 1+Math.random()*6,
+        color: ['#FFD700','#FFA500','#FFEC8B'][Math.floor(Math.random()*3)],
+        rot: Math.random()*360,
+        dr: (-3+Math.random()*6)
+      });
+    }
+  }
+  function update(){
+    ctx.clearRect(0,0,W,H);
+    for(let i=parts.length-1;i>=0;i--){
+      const p=parts[i];
+      p.x += p.dx; p.y += p.dy; p.rot += p.dr;
+      ctx.save();
+      ctx.translate(p.x,p.y);
+      ctx.rotate(p.rot*Math.PI/180);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.r/2,-p.r/2,p.r,p.r*0.6);
+      ctx.restore();
+      if(p.y>H+50 || p.x<-50 || p.x>W+50) parts.splice(i,1);
+    }
+    requestAnimationFrame(update);
+  }
+  update();
+  window.spawnConfetti = spawn;
+})();
+
+function makeBalloons(n=10){
+  const balloonsContainer = document.getElementById('balloons');
+  balloonsContainer.innerHTML='';
+  const colors = ['#FFD700','#FFA500','#FFEC8B'];
+  for(let i=0;i<n;i++){
+    const b = document.createElement('div');
+    b.className = 'b';
+    const size = 40 + Math.random()*70;
+    b.style.width = size + 'px';
+    b.style.height = (size*1.25) + 'px';
+    b.style.left = (Math.random()*100) + 'vw';
+    b.style.bottom = (-Math.random()*120) + 'px';
+    b.style.background = colors[i%colors.length];
+    b.style.animationDuration = (8 + Math.random()*8) + 's';
+    balloonsContainer.appendChild(b);
+  }
+}
+makeBalloons(10);
+
+document.getElementById('surpriseBtn').addEventListener('click', ()=>{
+  window.spawnConfetti(120);
+});
+window.addEventListener('load', ()=> {
+  setTimeout(()=> window.spawnConfetti(80), 650);
+});
+</script>
+
+</body>
+</html>
